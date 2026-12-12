@@ -1,98 +1,94 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Link, router } from "expo-router";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+export default function Inicio() {
+  const [nombre, setNombre] = useState("");
+  const [edad, setEdad] = useState("");
+  const [error, setError] = useState("");
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+  const saludar = () => {
+    if (nombre.trim() === "") {
+      setError("Por favor escribe tu nombre antes de continuar");
+      return;
+    }
+    setError("");
+    router.push({ pathname: "/saludo", params: { nombre, edad } });
+  };
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <View style={styles.contenedor}>
+      <Text style={styles.titulo}>Manejo de Pantallas</Text>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      <TextInput
+        style={styles.input}
+        placeholder="Escribe tu nombre"
+        placeholderTextColor="#64748B"
+        value={nombre}
+        onChangeText={setNombre}
+      />
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <TextInput
+        style={styles.input}
+        placeholder="Escribe tu edad (opcional)"
+        placeholderTextColor="#64748B"
+        value={edad}
+        onChangeText={setEdad}
+        keyboardType="numeric"
+      />
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      {error !== "" && <Text style={styles.error}>{error}</Text>}
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      <Pressable style={styles.boton} onPress={saludar}>
+        <Text style={styles.textoBoton}>Saludar</Text>
+      </Pressable>
+
+      <Link href="/acerca" style={styles.link}>
+        Acerca de esta app
+      </Link>
+
+      <Link href="/contacto" style={styles.link}>
+        Contacto
+      </Link>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  contenedor: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    justifyContent: "center",
+    padding: 24,
+    gap: 12,
+    backgroundColor: "#F4F6F9",
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+  titulo: {
+    fontSize: 28,
+    fontWeight: "bold",
+    textAlign: "center",
+    color: "#1916df",
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  input: {
+    borderWidth: 1,
+    borderColor: "#1916df",
+    borderRadius: 10,
+    padding: 12,
+    backgroundColor: "#fff",
+    color: "#0F172A",
+    fontSize: 16,
   },
-  title: {
-    textAlign: 'center',
+  error: { color: "#DC2626", textAlign: "center", fontWeight: "bold" },
+  boton: {
+    backgroundColor: "#1916df",
+    padding: 14,
+    borderRadius: 10,
+    alignItems: "center",
   },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  textoBoton: { color: "#fff", fontWeight: "bold", fontSize: 16 },
+  link: {
+    textAlign: "center",
+    color: "#1916df",
+    fontWeight: "600",
+    marginTop: 4,
   },
 });
